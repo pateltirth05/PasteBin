@@ -10,7 +10,7 @@ const snippetSchema=new mongoose.Schema({
         type:String,
         required:true
     },
-    passoword:{
+    password:{
         type:String,
         default:null
     },

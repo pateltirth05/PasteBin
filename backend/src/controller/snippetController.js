@@ -1,14 +1,20 @@
 import mongoose from "mongoose";
 import Snippet from "../model/snippetModel.js";
-
+import bcrypt from "bcryptjs"
 const createSnippet=async(req,res)=>{
     try {
-        const {code,language,password,expiryAt}=req.body;
+        let {code,language,password,expiryAt}=req.body;
         if(!code || !language)
         {
             return res.status(400).json({success:false,message:"Fields should not be empty"})
 
         }
+        if(password!==undefined && password!==null)
+        {
+             password=await bcrypt.hash(password,10)
+           
+        }
+        console.log("Hashed password:", password);
         const result=await Snippet.create({code,language,password,expiryAt})
         res.status(201).json({success:true,message:"Snippet Created",data:result})
     } catch (error) {
@@ -26,6 +32,12 @@ const getSnippetbyId=async(req,res)=>{
         const result=await Snippet.findById(id)
         if(!result)
         {return res.status(404).json({success:false,message:"Not found"})}
+        if(result.expiryAt && result.expiryAt < new Date()){
+             return res.status(410).json({
+        success: false,
+        message: "This snippet has expired"
+    });
+        }
         res.status(200).json({success:true,message:"Find successfully",data:result})
     } catch (error) {
          console.error(error.message)

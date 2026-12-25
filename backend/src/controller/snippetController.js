@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Snippet from "../model/snippetModel.js";
 
 const createSnippet=async(req,res)=>{
@@ -15,4 +16,20 @@ const createSnippet=async(req,res)=>{
         return res.status(500).json({message:"Internal Server Error"})
     }
 }
-export default createSnippet
+const getSnippetbyId=async(req,res)=>{
+    const {id} =req.params
+    try {
+        if(!mongoose.isValidObjectId(id))
+        {
+            return res.status(400).json({message:"ID is not valid"})
+        }
+        const result=await Snippet.findById(id)
+        if(!result)
+        {return res.status(404).json({success:false,message:"Not found"})}
+        res.status(200).json({success:true,message:"Find successfully",data:result})
+    } catch (error) {
+         console.error(error.message)
+        return res.status(500).json({message:"Internal Server Error"})
+    }
+}
+export { createSnippet,getSnippetbyId}

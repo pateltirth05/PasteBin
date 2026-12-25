@@ -83,4 +83,13 @@ const updateSnippetbyId=async(req,res)=>{
         return res.status(500).json({message:"Internal Server Error"})
     }
 }
-export { createSnippet,getSnippetbyId,deleteSnippetbyId,updateSnippetbyId}
+const getAllSnippets=async(req,res)=>{
+    try {
+        const result=await Snippet.find().sort({createdAt:-1})
+         res.status(200).json({success:true,message:"Snippet Fetched Successfully",data:result})
+    } catch (error) {
+          console.error(error.message)
+        return res.status(500).json({message:"Internal Server Error"})
+    }
+}
+export { createSnippet,getSnippetbyId,deleteSnippetbyId,updateSnippetbyId,getAllSnippets}

@@ -24,11 +24,13 @@ const createSnippet=async(req,res)=>{
 }
 const getSnippetbyId=async(req,res)=>{
     const {id} =req.params
+    
     try {
         if(!mongoose.isValidObjectId(id))
         {
             return res.status(400).json({message:"ID is not valid"})
         }
+     
         const result=await Snippet.findById(id)
         if(!result)
         {return res.status(404).json({success:false,message:"Not found"})}
@@ -38,7 +40,15 @@ const getSnippetbyId=async(req,res)=>{
         message: "This snippet has expired"
     });
         }
-        res.status(200).json({success:true,message:"Find successfully",data:result})
+      if (result.password) {
+            return res.status(401).json({
+                success: false,
+                message: "This snippet is password protected"
+            });
+        }
+         const snippetData = result.toObject();
+        delete snippetData.password;
+        res.status(200).json({success:true,message:"Find successfully",data:snippetData})
     } catch (error) {
          console.error(error.message)
         return res.status(500).json({message:"Internal Server Error"})
@@ -104,4 +114,42 @@ const getAllSnippets=async(req,res)=>{
         return res.status(500).json({message:"Internal Server Error"})
     }
 }
-export { createSnippet,getSnippetbyId,deleteSnippetbyId,updateSnippetbyId,getAllSnippets}
+const verifySnippetPassword=async(req,res)=>{
+    const {id}=req.params;
+    const{ password}=req.body
+    try {
+        if(!mongoose.isValidObjectId(id))
+        {
+            return res.status(400).json({message:"ID is not valid"})
+        }
+     
+        const result=await Snippet.findById(id)
+        if(!result)
+        {return res.status(404).json({success:false,message:"Not found"})}
+         if(result.expiryAt && result.expiryAt < new Date()){
+             return res.status(410).json({
+        success: false,
+        message: "This snippet has expired"
+    });
+        }
+        if (!result.password) {
+            return res.status(401).json({
+                success: false,
+                message: "This snippet is not password protected"
+            });
+        }
+        const isMatch=await bcrypt.compare(password,result.password)
+        if(!isMatch)
+        {
+             return res.status(401).json({
+                success: false,
+                message: "The entered password is incorrect"
+            });
+        }
+        res.status(200).json({success:true,message:"Correct Password"})
+    } catch (error) {
+         console.error(error.message)
+        return res.status(500).json({message:"Internal Server Error"})
+    }
+}
+export { createSnippet,getSnippetbyId,deleteSnippetbyId,updateSnippetbyId,getAllSnippets,verifySnippetPassword}

@@ -53,4 +53,34 @@ const deleteSnippetbyId=async(req,res)=>{
         return res.status(500).json({message:"Internal Server Error"})
     }
 }
-export { createSnippet,getSnippetbyId,deleteSnippetbyId}
+const updateSnippetbyId=async(req,res)=>{
+    const {code,language,password,expiryAt}=req.body
+    const {id}=req.params
+
+    try {
+       if(!mongoose.isValidObjectId(id))
+        {
+            return res.status(400).json({message:"ID is not valid"})
+        } 
+            const updates = {};
+
+        if (code !== undefined) updates.code = code;
+        if (language !== undefined) updates.language = language;
+        if (password !== undefined) updates.password = password;
+        if (expiryAt !== undefined) updates.expiryAt = expiryAt;
+
+        const result=await Snippet.findByIdAndUpdate(id,{$set:updates},{new:true,runValidators:true})
+          if (!result) {
+            return res.status(404).json({
+                success: false,
+                message: "Snippet not found"
+            });
+        }
+                res.status(200).json({success:true,message:"Snippet Updated",data:result})
+
+    } catch (error) {
+           console.error(error.message)
+        return res.status(500).json({message:"Internal Server Error"})
+    }
+}
+export { createSnippet,getSnippetbyId,deleteSnippetbyId,updateSnippetbyId}

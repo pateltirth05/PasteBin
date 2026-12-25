@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Snippet from "../model/snippetModel.js";
 import bcrypt from "bcryptjs"
+import jwt from "jsonwebtoken"
 const createSnippet=async(req,res)=>{
     try {
         let {code,language,password,expiryAt}=req.body;
@@ -24,7 +25,8 @@ const createSnippet=async(req,res)=>{
 }
 const getSnippetbyId=async(req,res)=>{
     const {id} =req.params
-    
+    const {token}=req.headers.authorization?.split(" ")[1]
+
     try {
         if(!mongoose.isValidObjectId(id))
         {
@@ -40,12 +42,35 @@ const getSnippetbyId=async(req,res)=>{
         message: "This snippet has expired"
     });
         }
-      if (result.password) {
-            return res.status(401).json({
-                success: false,
-                message: "This snippet is password protected"
-            });
+                if (result.password) {
+            if (!token) {
+                return res.status(401).json({
+                    success: false,
+                    message: "This snippet is password protected"
+                });
+            }
+
+            try {
+                const decodedToken = jwt.verify(
+                    token,
+                    process.env.JWT_SECRET
+                );
+
+                if (decodedToken.snippetId !== result._id.toString()) {
+                    return res.status(401).json({
+                        success: false,
+                        message: "Invalid token"
+                    });
+                }
+
+            } catch (error) {
+                return res.status(401).json({
+                    success: false,
+                    message: "Invalid or expired token"
+                });
+            }
         }
+
          const snippetData = result.toObject();
         delete snippetData.password;
         res.status(200).json({success:true,message:"Find successfully",data:snippetData})
@@ -139,6 +164,7 @@ const verifySnippetPassword=async(req,res)=>{
             });
         }
         const isMatch=await bcrypt.compare(password,result.password)
+        const token =jwt.sign({snippetId:result._id},process.env.JWT_SECRET,{expiresIn:"10m"})
         if(!isMatch)
         {
              return res.status(401).json({
@@ -146,7 +172,7 @@ const verifySnippetPassword=async(req,res)=>{
                 message: "The entered password is incorrect"
             });
         }
-        res.status(200).json({success:true,message:"Correct Password"})
+        res.status(200).json({success:true,message:"Correct Password",token})
     } catch (error) {
          console.error(error.message)
         return res.status(500).json({message:"Internal Server Error"})

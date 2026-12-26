@@ -775,3 +775,10 @@ a {
     padding: 24px 18px;
   }
 }
+.cardtitle {
+    margin-top: 14px;
+}
+
+.cardcopy {
+    margin-top: 6px;
+}

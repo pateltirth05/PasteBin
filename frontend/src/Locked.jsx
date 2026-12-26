@@ -1,10 +1,29 @@
+import { useNavigate, useParams } from "react-router-dom";
 import Navbar from "./components/Navbar";
+import { useState } from "react";
+import api from "./api/axios";
 
 function Locked() {
-    const handleSubmit = (event) => {
-        event.preventDefault();
+    const {id}=useParams()
+    const [password,setPassword]=useState("")
+    const [error,setError]=useState(null)
+    const navigate=useNavigate()
+    const handleSubmit = async(e) => {
+        e.preventDefault();
+        try {
+            const response=await api.post(`/${id}/verify`,{password})
+            if(response.status===200)
+            {
+                console.log("correct Password")
+                localStorage.setItem("token",response.data.token)
+                navigate(`/view/${id}`)
+            }
+        } catch (error) {
+            console.error(error.message)
+            setError("Incorrect password. Please try again.");
+        }
     };
-
+   
     return (
         <>
         <Navbar/>
@@ -25,6 +44,8 @@ function Locked() {
                             className="input"
                             type="password"
                             name="password"
+                            value={password}
+                            onChange={(e)=>setPassword(e.target.value)}
                             placeholder="Password"
                             required
                         />
@@ -35,7 +56,7 @@ function Locked() {
                     </form>
 
                     <div className="alert">
-                        Incorrect password. Please try again.
+                        {error}
                     </div>
                 </div>
             </main>

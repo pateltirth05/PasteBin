@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import api from "./api/axios";
 import Navbar from "./components/Navbar";
 
@@ -10,11 +10,19 @@ function View() {
     const [snippet,setSnippet]=useState(null)
     const [error,setError]=useState("")
     const [copy,setCopy]=useState(false)
+    const [share,setShare]=useState(false)
     const [loading,setLoading]=useState(false)
+    const navigate=useNavigate()
     const handleCopy=async()=>{
         await navigator.clipboard.writeText(snippet.code)
         setCopy(true)
         setTimeout(()=>{setCopy(false)},2000)
+    }
+    const handleShare=async()=>{
+        const url= window.location.href
+       await navigator.clipboard.writeText(url)
+        setShare(true)
+        setTimeout(()=>{setShare(false)},2000)
     }
     useEffect(()=>{
         const fetchSnippet=async()=>{
@@ -30,8 +38,11 @@ function View() {
                 }
             } catch (error) {
                 console.error(error.message)
+                if(error.response?.status===401)
+                {
+                    navigate(`/locked/${id}`)
+                }
                 setError(error.response?.data?.message || error.message)
-
             }finally{
                 setLoading(false)
             }
@@ -63,8 +74,8 @@ function View() {
                           {copy ? "Copied" :"Copy Code"}
                         </button>
 
-                        <button type="button" className="button primary" >
-                           "Link Copied!" : 
+                        <button type="button" className="button primary" onClick={handleShare}>
+                           {share ? "Link Copied" : "Share Link"}
                         </button>
                     </div>
                 </div>

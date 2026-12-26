@@ -6,6 +6,7 @@ import About from './About'
 import Create from './Create'
 
 import Snippets from './Snippets'
+import View from './View'
 
 function App() {
 
@@ -16,6 +17,7 @@ function App() {
         <Route path="/about" element={<About/>}/>
         <Route path="/create" element={<Create/>}/>
          <Route path="/snippets" element={<Snippets/>}/>
+         <Route path="/view/:id" element={<View/>}/>
       </Routes>
 
      

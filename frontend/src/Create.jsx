@@ -1,10 +1,68 @@
+import { useState } from "react";
 import Navbar from "./components/Navbar";
+import api from "./api/axios.js";
+import { useNavigate } from "react-router-dom";
 
 function Create() {
-    const handleSubmit = (event) => {
-        event.preventDefault();
-    };
+    const[error,setError]=useState("")
+    const [formData,setformData]=useState({
+        title:"",
+        code:"",
+        language:"",
+        expiryAt:"never",
+        password:""
+    })
+    const navigate=useNavigate()
+    const handleChange=(e)=>{
+        const {value,name}=e.target
+        setformData({
+            ...formData,[name]:value
+        })
+    }
+    const handleSubmit=async(e)=>{
+      e.preventDefault()
+      let expiryAt = null;
 
+const now = new Date();
+
+switch (formData.expiryAt) {
+    case "1h":
+        expiryAt = new Date(now.getTime() + 60 * 60 * 1000);
+        break;
+
+    case "24h":
+        expiryAt = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+        break;
+
+    case "7d":
+        expiryAt = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+        break;
+
+    case "30d":
+        expiryAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+        break;
+
+    default:
+        expiryAt = null;
+}
+const data = {
+    ...formData,
+    expiryAt
+};
+try {
+    const response=await api.post("/",data)
+    const resid=response.data.data._id
+    if(response.status===201)
+    {
+        console.log("Snippet created")
+        navigate(`/view/${resid}`)
+    }
+    
+} catch (error) {
+    console.error(error.message)
+    setError(error.response?.data?.message || error.message)
+}
+    }
     return (
         <><Navbar/>
             <main className="shell page">
@@ -14,6 +72,7 @@ function Create() {
                         <p className="subtle">
                             Write or paste code, pick a language, and set expiration or access rules.
                         </p>
+                        { error}
                     </div>
                 </div>
 
@@ -26,19 +85,23 @@ function Create() {
                                 id="title"
                                 name="title"
                                 type="text"
+                                value={formData.title}
+                                onChange={handleChange}
                                 placeholder="e.g. Rate limiter middleware"
                             />
                         </div>
 
                         <div>
                             <label className="label" htmlFor="language">Language</label>
-                            <select className="select" id="language" name="language">
-                                <option>TypeScript</option>
-                                <option>JavaScript</option>
-                                <option>Python</option>
-                                <option>SQL</option>
-                                <option>Bash</option>
-                            </select>
+                             <input
+                                className="input"
+                                id="language"
+                                name="language"
+                                type="text"
+                                value={formData.language}
+                                onChange={handleChange}
+                                placeholder="e.g TypeScript"
+                            />
                         </div>
                     </div>
 
@@ -64,6 +127,8 @@ function Create() {
                             <textarea
                                 className="source"
                                 name="code"
+                                value={formData.code}
+                                onChange={handleChange}
                                 placeholder="// Paste your code here..."
                                 required
                             ></textarea>
@@ -72,8 +137,8 @@ function Create() {
 
                     <div className="controls">
                         <div>
-                            <label className="label" htmlFor="expiration">Expiration</label>
-                            <select className="select" id="expiration" name="expiration">
+                            <label className="label" htmlFor="expiryAt">Expiration</label>
+                            <select className="select" id="expiration" name="expiryAt" value={formData.expiryAt} onChange={handleChange}>
                                 <option value="never">Never</option>
                                 <option value="1h">1 hour</option>
                                 <option value="24h">24 hours</option>
@@ -89,6 +154,8 @@ function Create() {
                                 id="password"
                                 name="password"
                                 type="password"
+                                value={formData.password}
+                                onChange={handleChange}
                                 placeholder="Optional password"
                             />
                         </div>

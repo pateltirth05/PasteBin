@@ -9,7 +9,13 @@ function View() {
     const {id}=useParams()
     const [snippet,setSnippet]=useState(null)
     const [error,setError]=useState("")
+    const [copy,setCopy]=useState(false)
     const [loading,setLoading]=useState(false)
+    const handleCopy=async()=>{
+        await navigator.clipboard.writeText(snippet.code)
+        setCopy(true)
+        setTimeout(()=>{setCopy(false)},2000)
+    }
     useEffect(()=>{
         const fetchSnippet=async()=>{
             setLoading(true)
@@ -53,8 +59,8 @@ function View() {
                     </div>
 
                     <div className="actions viewactions">
-                        <button type="button" className="button" >
-                          "Copied!" 
+                        <button type="button" className="button" onClick={handleCopy}>
+                          {copy ? "Copied" :"Copy Code"}
                         </button>
 
                         <button type="button" className="button primary" >

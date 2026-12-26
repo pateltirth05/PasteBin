@@ -4,8 +4,8 @@ import bcrypt from "bcryptjs"
 import jwt from "jsonwebtoken"
 const createSnippet=async(req,res)=>{
     try {
-        let {code,language,password,expiryAt}=req.body;
-        if(!code || !language)
+        let {title,code,language,password,expiryAt}=req.body;
+        if(!title || !code || !language)
         {
             return res.status(400).json({success:false,message:"Fields should not be empty"})
 
@@ -16,7 +16,7 @@ const createSnippet=async(req,res)=>{
            
         }
         console.log("Hashed password:", password);
-        const result=await Snippet.create({code,language,password,expiryAt})
+        const result=await Snippet.create({title,code,language,password,expiryAt})
         res.status(201).json({success:true,message:"Snippet Created",data:result})
     } catch (error) {
         console.error(error.message)
@@ -101,7 +101,7 @@ const deleteSnippetbyId=async(req,res)=>{
     }
 }
 const updateSnippetbyId=async(req,res)=>{
-    const {code,language,password,expiryAt}=req.body
+    const {title,code,language,password,expiryAt}=req.body
     const {id}=req.params
 
     try {
@@ -110,7 +110,7 @@ const updateSnippetbyId=async(req,res)=>{
             return res.status(400).json({message:"ID is not valid"})
         } 
             const updates = {};
-
+ if (title !== undefined) updates.title = title;
         if (code !== undefined) updates.code = code;
         if (language !== undefined) updates.language = language;
         if (password !== undefined) updates.password = password;

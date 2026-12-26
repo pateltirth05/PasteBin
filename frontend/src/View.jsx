@@ -28,8 +28,10 @@ function View() {
         const fetchSnippet=async()=>{
             setLoading(true)
             try {
-                
-                const response=await api.get(`/${id}`)
+                const token=localStorage.getItem("token")
+                const response=await api.get(`/${id}`,{
+                    headers:{Authorization:`Bearer ${token}`}
+                })
                 if(response.status===200)
                 {
                     console.log("Fetched Successfully")

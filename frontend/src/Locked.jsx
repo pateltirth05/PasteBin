@@ -54,10 +54,10 @@ function Locked() {
                             Unlock
                         </button>
                     </form>
-
-                    <div className="alert">
+     { error &&  <div className="alert">
                         {error}
-                    </div>
+                    </div>}
+                   
                 </div>
             </main>
 

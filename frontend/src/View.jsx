@@ -58,7 +58,7 @@ function View() {
         <>
         <Navbar/>
             <main className="shell page">
-                {loading ? "Loading..." : error ? error : !snippet ? "Snippet Not Found... " :<>
+                {loading ? "Loading..." : error ? (<><p className="alert">{error}</p></>) : !snippet ? "Snippet Not Found... " :<>
                 
                 <div className="top">
                     <div>

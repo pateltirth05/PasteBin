@@ -1,11 +1,50 @@
 
 import { Link } from "react-router-dom";
 import Navbar from "./components/Navbar";
+import { useEffect, useState } from "react";
+import api from "./api/axios";
 
 function Snippets() {
+    const [snippet, setSnippet] = useState([]);
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            setLoading(true);
+            try {
+                const response = await api.get("/");
+
+                if (response.status === 200) {
+                    setSnippet(response.data.data);
+                }
+            } catch (error) {
+                console.error(error.message);
+                setError(error.response?.data?.message || error.message);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchData();
+    }, []);
+    const handleDelete=async(id)=>{
+          try {
+           const check= window.confirm("Are you sure want to delete this Snippet ?")
+           if(!check) return;
+            await api.delete(`/${id}`)
+            setSnippet((prev)=>prev.filter((item)=>item._id !==id))
+            
+           
+          } catch (error) {
+             console.error(error.message);
+                setError(error.response?.data?.message || error.message);
+          }
+    }
     return (
         <>
-        <Navbar/>
+            <Navbar />
+
             <main className="shell page">
                 <div className="top">
                     <div>
@@ -21,51 +60,63 @@ function Snippets() {
                 </div>
 
                 <div className="grid">
-                    <article className="card">
-                        <div>
-                            <div className="cardtop">
-                                <span className="badge violet">TypeScript</span>
-                                <span className="subtle">Dec 25, 2026</span>
-                            </div>
+                    {loading ? (
+                        "Loading..."
+                    ) : error ? (
+                        error
+                    ) : snippet.length === 0 ? (
+                        "No snippets found."
+                    ) : (
+                        snippet.map((data) => (
+                            <article className="card" key={data._id}>
+                                <div>
+                                    <div className="cardtop">
+                                        <span className="badge violet">
+                                            {data.language}
+                                        </span>
 
-                            <h2 className="cardhead cardtitle">
-                                Token verifier
-                            </h2>
+                                        <span className="subtle">
+                                            Created At{" "}
+                                            {new Date(data.createdAt).toLocaleDateString()}
+                                        </span>
+                                    </div>
 
-                            <p className="subtle cardcopy">
-                                Bearer header parser and token decoder.
-                            </p>
-                        </div>
+                                    <h2 className="cardhead cardtitle">
+                                        {data.title}
+                                    </h2>
 
-                        <div>
-                            <Link to="/view" className="button">
-                                Open Snippet
-                            </Link>
-                        </div>
-                    </article>
+                                    <p className="subtle cardcopy">
+                                        {data.expiryAt
+                                            ? `Expires At ${new Date(data.expiryAt).toLocaleDateString()}`
+                                            : "Never expires"}
+                                    </p>
+                                </div>
 
-                    <article className="card">
-                        <div>
-                            <div className="cardtop">
-                                <span className="badge ok">Protected</span>
-                                <span className="subtle">Expires in 7d</span>
-                            </div>
-
-                            <h2 className="cardhead cardtitle">
-                                Webhook secret rotation
-                            </h2>
-
-                            <p className="subtle cardcopy">
-                                Locked signing script for staging webhooks.
-                            </p>
-                        </div>
-
-                        <div>
-                            <Link to="/locked" className="button">
-                                Unlock Snippet
-                            </Link>
-                        </div>
-                    </article>
+                                <div>
+                                    <Link
+                                        to={`/view/${data._id}`}
+                                        className="button"
+                                    >
+                                        Open Snippet
+                                    </Link>
+                                    <Link style={{ marginLeft: "10px" , backgroundColor: "#8236f4" , color: "white",marginRight: "10px"}}
+                                        to={`/view/${data._id}`}
+                                        className="button"
+                                    >
+                                        Edit Snippet
+                                    </Link>
+                                    <button style={{ backgroundColor: "#f44336", color: "white" }}
+                                        
+                                        className="button"
+                                        onClick={()=>handleDelete(data._id)}
+                                    >
+                                        Delete Snippet
+                                    </button>
+                                </div>
+                                
+                            </article>
+                        ))
+                    )}
                 </div>
             </main>
 

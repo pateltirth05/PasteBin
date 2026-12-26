@@ -10,7 +10,7 @@ const createSnippet=async(req,res)=>{
             return res.status(400).json({success:false,message:"Fields should not be empty"})
 
         }
-        if(password!==undefined && password!==null)
+        if(password)
         {
              password=await bcrypt.hash(password,10)
            
@@ -25,7 +25,7 @@ const createSnippet=async(req,res)=>{
 }
 const getSnippetbyId=async(req,res)=>{
     const {id} =req.params
-    const {token}=req.headers.authorization?.split(" ")[1]
+    const token=req.headers.authorization?.split(" ")[1]
 
     try {
         if(!mongoose.isValidObjectId(id))
@@ -164,7 +164,6 @@ const verifySnippetPassword=async(req,res)=>{
             });
         }
         const isMatch=await bcrypt.compare(password,result.password)
-        const token =jwt.sign({snippetId:result._id},process.env.JWT_SECRET,{expiresIn:"10m"})
         if(!isMatch)
         {
              return res.status(401).json({
@@ -172,6 +171,7 @@ const verifySnippetPassword=async(req,res)=>{
                 message: "The entered password is incorrect"
             });
         }
+        const token =jwt.sign({snippetId:result._id},process.env.JWT_SECRET,{expiresIn:"10m"})
         res.status(200).json({success:true,message:"Correct Password",token})
     } catch (error) {
          console.error(error.message)

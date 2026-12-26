@@ -1,48 +1,64 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import api from "./api/axios";
+import Navbar from "./components/Navbar";
 
 function View() {
-    const [copied, setCopied] = useState(false);
-    const [shared, setShared] = useState(false);
 
-    const code = `export async function verifyToken(header?: string) {
-  if (!header?.startsWith("Bearer ")) throw new Error("Unauthorized");
-  return decodeVaultToken(header.slice(7));
-}`;
+    const {id}=useParams()
+    const [snippet,setSnippet]=useState(null)
+    const [error,setError]=useState("")
+    const [loading,setLoading]=useState(false)
+    useEffect(()=>{
+        const fetchSnippet=async()=>{
+            setLoading(true)
+            try {
+                
+                const response=await api.get(`/${id}`)
+                if(response.status===200)
+                {
+                    console.log("Fetched Successfully")
+                    setSnippet(response.data.data)
+                    setLoading(false)
+                }
+            } catch (error) {
+                console.error(error.message)
+                setError(error.response?.data?.message || error.message)
 
-    const handleCopy = async () => {
-        await navigator.clipboard.writeText(code);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-    };
+            }finally{
+                setLoading(false)
+            }
+        }
+        fetchSnippet()
+    },[id])
 
-    const handleShare = async () => {
-        await navigator.clipboard.writeText(window.location.href);
-        setShared(true);
-        setTimeout(() => setShared(false), 2000);
-    };
+  
 
     return (
         <>
+        <Navbar/>
             <main className="shell page">
+                {loading ? "Loading..." : error ? error : !snippet ? "Snippet Not Found... " :<>
+                
                 <div className="top">
                     <div>
                         <div className="meta">
-                            <span className="badge violet">TypeScript</span>
-                            <span className="badge">Created Dec 25, 2026</span>
-                            <span className="badge">Expires in 7 days</span>
+                            <span className="badge violet">{snippet.language}</span>
+                            <span className="badge">Created At {new Date(snippet.createdAt).toLocaleDateString()}</span>
+                            <span className="badge">Expires at {new Date(snippet.expiryAt).toLocaleTimeString()}</span>
                         </div>
 
-                        <h1 className="heading">Token verifier</h1>
+                        <h1 className="heading">{snippet.title}</h1>
                     </div>
 
                     <div className="actions viewactions">
-                        <button type="button" className="button" onClick={handleCopy}>
-                            {copied ? "Copied!" : "Copy Code"}
+                        <button type="button" className="button" >
+                          "Copied!" 
                         </button>
 
-                        <button type="button" className="button primary" onClick={handleShare}>
-                            {shared ? "Link Copied!" : "Share Link"}
+                        <button type="button" className="button primary" >
+                           "Link Copied!" : 
                         </button>
                     </div>
                 </div>
@@ -55,20 +71,21 @@ function View() {
                             <span className="dot"></span>
                         </div>
 
-                        <span className="file">verifyToken.ts</span>
+                        <span className="file">{snippet.title}</span>
                         <span className="badge">Read-only</span>
                     </div>
 
                     <div className="pane">
                         <div className="gutter">
-                            {code.split("\n").map((line, index) => (
-                                <span key={index}>{index + 1}</span>
-                            ))}
+                           {snippet.code.split("\n").map((line, index) => (
+    <span key={index}>{index + 1}</span>
+))}
                         </div>
 
-                        <pre className="code">{code}</pre>
+                        <pre className="code">{snippet.code}</pre>
                     </div>
                 </div>
+                </>}
             </main>
 
             <footer className="footer">

@@ -1,5 +1,5 @@
 
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import { useEffect, useState } from "react";
 import api from "./api/axios";
@@ -28,6 +28,7 @@ function Snippets() {
 
         fetchData();
     }, []);
+    const navigate=useNavigate()
     const handleDelete=async(id)=>{
           try {
            const check= window.confirm("Are you sure want to delete this Snippet ?")
@@ -99,12 +100,12 @@ function Snippets() {
                                     >
                                         Open Snippet
                                     </Link>
-                                    <Link style={{ marginLeft: "10px" , backgroundColor: "#8236f4" , color: "white",marginRight: "10px"}}
-                                        to={`/view/${data._id}`}
+                                    <button style={{ marginLeft: "10px" , backgroundColor: "#8236f4" , color: "white",marginRight: "10px"}}
+                                        onClick={()=>navigate(`/edit/${data._id}`)}
                                         className="button"
                                     >
                                         Edit Snippet
-                                    </Link>
+                                    </button>
                                     <button style={{ backgroundColor: "#f44336", color: "white" }}
                                         
                                         className="button"

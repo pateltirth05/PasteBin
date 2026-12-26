@@ -113,7 +113,9 @@ const updateSnippetbyId=async(req,res)=>{
  if (title !== undefined) updates.title = title;
         if (code !== undefined) updates.code = code;
         if (language !== undefined) updates.language = language;
-        if (password !== undefined) updates.password = password;
+       if (password) {
+    updates.password = await bcrypt.hash(password, 10);
+}
         if (expiryAt !== undefined) updates.expiryAt = expiryAt;
 
         const result=await Snippet.findByIdAndUpdate(id,{$set:updates},{new:true,runValidators:true})

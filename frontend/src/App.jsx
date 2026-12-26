@@ -8,6 +8,7 @@ import Create from './Create'
 import Snippets from './Snippets'
 import View from './View'
 import Locked from './Locked'
+import Edit from './Edit'
 
 function App() {
 
@@ -20,6 +21,7 @@ function App() {
          <Route path="/snippets" element={<Snippets/>}/>
          <Route path="/view/:id" element={<View/>}/>
          <Route path="/locked/:id" element={<Locked/>}/>
+         <Route path="/edit/:id" element={<Edit/>}/>
       </Routes>
 
      

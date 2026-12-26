@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import { useState } from "react";
 import api from "./api/axios";
@@ -8,6 +8,8 @@ function Locked() {
     const [password,setPassword]=useState("")
     const [error,setError]=useState(null)
     const navigate=useNavigate()
+    const [searchParams] = useSearchParams();
+const redirect = searchParams.get("redirect");
     const handleSubmit = async(e) => {
         e.preventDefault();
         try {
@@ -16,7 +18,7 @@ function Locked() {
             {
                 console.log("correct Password")
                 localStorage.setItem("token",response.data.token)
-                navigate(`/view/${id}`)
+                navigate(redirect === "edit" ? `/edit/${id}` : `/view/${id}`);
             }
         } catch (error) {
             console.error(error.message)
